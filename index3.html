@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>IRIS COMPUTER</title>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f1f2f4;
+    padding: 20px;
+}
+
+/* HEADER CENTRADO */
+header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+header img {
+    width: 80px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+}
+
+/* BOTONES FILTRO */
+.filtros button {
+    margin: 5px;
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    background: #e0e0e0;
+    transition: 0.3s;
+    font-weight: bold;
+}
+
+.filtros button:hover {
+    transform: scale(1.1);
+    color: white;
+}
+
+.filtros button[data-filtro="todos"]:hover { background: #3498db; }
+.filtros button[data-filtro="electronica"]:hover { background: #e74c3c; }
+.filtros button[data-filtro="hogar"]:hover { background: #2ecc71; }
+.filtros button[data-filtro="ropa"]:hover { background: #f39c12; }
+.filtros button[data-filtro="disponibles"]:hover { background: #1abc9c; }
+
+.filtros button.activo {
+    color: white;
+    transform: scale(1.1);
+}
+
+.filtros button.activo[data-filtro="todos"] { background: #3498db; }
+.filtros button.activo[data-filtro="electronica"] { background: #e74c3c; }
+.filtros button.activo[data-filtro="hogar"] { background: #2ecc71; }
+.filtros button.activo[data-filtro="ropa"] { background: #f39c12; }
+.filtros button.activo[data-filtro="disponibles"] { background: #1abc9c; }
+
+/* CATÁLOGO */
+.catalogo {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+/* TARJETAS */
+.producto {
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.producto:hover {
+    transform: translateY(-5px);
+}
+
+.producto img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.precio {
+    color: green;
+    font-weight: bold;
+}
+
+.comprar {
+    width: 100%;
+    padding: 10px;
+    background: orange;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+.comprar:disabled {
+    background: gray;
+}
+
+.disponible { border-left: 5px solid green; }
+.agotado { border-left: 5px solid red; opacity: 0.6; }
+.oculto { display: none; }
+
+/* CARRITO */
+.carrito {
+    margin-top: 30px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.menos, .mas {
+    border: none;
+    padding: 5px 10px;
+    margin: 0 5px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.mas { background: green; color: white; }
+.menos { background: orange; color: white; }
+
+#vaciarCarrito {
+    margin-top: 10px;
+    padding: 10px;
+    background: crimson;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#vaciarCarrito:disabled {
+    background: gray;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="imagenes1/iris.jfif">
+  <h1>IRIS COMPUTER</h1>
+</header>
+
+<p style="text-align:center;">
+Venta de productos tecnológicos, mantenimiento y soporte técnico.
+</p>
+
+<div class="filtros" style="text-align:center;">
+    <button data-filtro="todos">Todos</button>
+    <button data-filtro="laptop">laptop</button>
+    <button data-filtro="gabinete">Gabinete</button>
+    <button data-filtro="Maus y teclado">Maus y Teclado</button>
+    <button data-filtro="Tarjeta grafica">Tarjeta grafica</button>
+</div>
+
+<div class="catalogo"></div>
+
+<h3 style="text-align:center;"><span id="contadorProductos">0</span> productos</h3>
+
+<div class="carrito">
+    <h2>🛒 Carrito</h2>
+    <ul id="listaCarrito"></ul>
+    <h3>Total: $<span id="total">0</span></h3>
+    <button id="vaciarCarrito">Vaciar carrito</button>
+</div>
+
+<script>
+$(function () {
+
+const productos = [
+    { id: 1, nombre: "Pantalla snagdragon", precio: 1500, categoria: "todos", stock: 300, img: "Imagenes2/monitor.jfif" },
+    { id: 2, nombre: "Laptop Victus", precio: 7580, categoria: "laptop", stock: 300, img: "Imagenes4/laptop victus.jfif" },
+    { id: 3, nombre: "Laptop Acer", precio: 6450, categoria: "laptop", stock: 300, img: "Imagenes4/laptop acer.jfif" },
+    { id: 4, nombre: "Laptop ASUS", precio: 8900, categoria: "laptop", stock: 300, img: "Imagenes4/laptop asus.jpg" },
+    { id: 5, nombre: "Laptop MSI", precio: 7430, categoria: "laptop", stock: 300, img: "Imagenes4/laptop msi.jfif" },
+    { id: 6, nombre: "Laptop Samsung", precio: 7000, categoria: "laptop", stock: 300, img: "Imagenes4/laptop samsung.jpg" },
+    { id: 7, nombre: "Audífonos", precio: 80, categoria: "Maus y teclado", stock: 500, img: "Imagenes1/audifonos.jfif" },
+    { id: 8, nombre: "Gabinete NZXT", precio: 1200, categoria: "gabinete", stock: 200, img: "Imagenes4/gabinete.jfif" },
+    { id: 9, nombre: "Gabinete Corsair", precio: 900, categoria: "gabinete", stock: 200, img: "Imagenes4/gabinete2.jfif" },
+    { id: 10, nombre: "Gabinete Cooler Master", precio: 1320, categoria: "gabinete", stock: 200, img: "Imagenes4/gabinete3.jfif" },
+    { id: 11, nombre: "Gabinete Thermaltake", precio: 1420, categoria: "gabinete", stock: 200, img: "Imagenes4/gabinete4.jfif" },
+    { id: 12, nombre: "Gabinete Deepcool", precio:1230, categoria: "gabinete", stock: 200, img: "Imagenes4/gabinete5.jfif" },
+    { id: 13, nombre: "Tarjeta Grafica 4060 ti", precio: 4560, categoria: "Tarjeta grafica", stock: 300, img: "Imagenes3/tarjeta.jfif" },
+    { id: 14, nombre: "Teclados snagdragon", precio: 130, categoria: " Maus y teclado", stock: 100, img: "Imagenes1/teclado.jfif" },
+    { id: 15, nombre: "Maus snagdragon", precio: 50, categoria: "Maus y teclado", stock: 700, img: "Imagenes1/maus.jfif" }
+];
+
+let carrito = [];
+let total = 0;
+
+function generarHTML(p) {
+    let clase = p.stock > 0 ? "disponible" : "agotado";
+    let estado = p.stock > 0 ? `Stock: ${p.stock}` : "Agotado";
+
+    return `
+    <div class="producto ${clase}" data-id="${p.id}" data-categoria="${p.categoria}" data-stock="${p.stock}">
+        <img src="${p.img}">
+        <h3>${p.nombre}</h3>
+        <p class="precio">$${p.precio}</p>
+        <p class="stock">${estado}</p>
+        <button class="comprar" ${p.stock === 0 ? "disabled" : ""}>Comprar</button>
+    </div>`;
+}
+
+function cargar() {
+    let html = "";
+    productos.forEach(p => html += generarHTML(p));
+    $(".catalogo").html(html);
+    contador();
+}
+
+function contador() {
+    $("#contadorProductos").text($(".producto").not(".oculto").length);
+}
+
+function filtrar(f) {
+    $(".producto").addClass("oculto");
+
+    if (f === "todos") {
+        $(".producto").removeClass("oculto");
+    } else if (f === "disponibles") {
+        $(".producto").filter(function () {
+            return $(this).data("stock") > 0;
+        }).removeClass("oculto");
+    } else {
+        $(".producto").filter(function () {
+            return $(this).data("categoria") === f;
+        }).removeClass("oculto");
+    }
+
+    contador();
+}
+
+$(".filtros button").click(function () {
+    $(".filtros button").removeClass("activo");
+    $(this).addClass("activo");
+    filtrar($(this).data("filtro"));
+});
+
+$(".catalogo").on("click", ".comprar", function () {
+
+    let card = $(this).closest(".producto");
+    let id = card.data("id");
+    let prod = productos.find(p => p.id == id);
+
+    if (prod.stock <= 0) return;
+
+    prod.stock--;
+
+    let item = carrito.find(p => p.id == id);
+
+    if (item) {
+        item.cantidad++;
+    } else {
+        carrito.push({ ...prod, cantidad: 1 });
+    }
+
+    renderCarrito();
+
+    card.attr("data-stock", prod.stock);
+
+    if (prod.stock === 0) {
+        card.addClass("agotado");
+        card.find(".stock").text("Agotado");
+        card.find(".comprar").prop("disabled", true);
+    } else {
+        card.find(".stock").text("Stock: " + prod.stock);
+    }
+});
+
+function renderCarrito() {
+    let html = "";
+    total = 0;
+
+    carrito.forEach(p => {
+        total += p.precio * p.cantidad;
+
+        html += `
+        <li>
+            ${p.nombre}
+            <button class="menos" data-id="${p.id}">➖</button>
+            <span>${p.cantidad}</span>
+            <button class="mas" data-id="${p.id}">➕</button>
+            - $${p.precio * p.cantidad}
+        </li>`;
+    });
+
+    $("#listaCarrito").html(html);
+    $("#total").text(total);
+
+    $("#vaciarCarrito").prop("disabled", carrito.length === 0);
+}
+
+$("#listaCarrito").on("click", ".mas", function () {
+    let id = $(this).data("id");
+    let prod = productos.find(p => p.id == id);
+    let item = carrito.find(p => p.id == id);
+
+    if (prod.stock <= 0) return;
+
+    prod.stock--;
+    item.cantidad++;
+
+    renderCarrito();
+    cargar();
+});
+
+$("#listaCarrito").on("click", ".menos", function () {
+    let id = $(this).data("id");
+    let item = carrito.find(p => p.id == id);
+    let prod = productos.find(p => p.id == id);
+
+    item.cantidad--;
+    prod.stock++;
+
+    if (item.cantidad === 0) {
+        carrito = carrito.filter(p => p.id != id);
+    }
+
+    renderCarrito();
+    cargar();
+});
+
+$("#vaciarCarrito").click(function () {
+    carrito.forEach(item => {
+        let prod = productos.find(p => p.id == item.id);
+        prod.stock += item.cantidad;
+    });
+
+    carrito = [];
+    renderCarrito();
+    cargar();
+});
+
+cargar();
+$(".filtros button[data-filtro='todos']").addClass("activo");
+
+});
+</script>
+
+</body>
+</html>
